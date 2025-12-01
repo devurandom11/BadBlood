@@ -1,13 +1,13 @@
 name,description
-BDE,Business Development
-HRE,Human Relations
-FIN,Finance
-OGC,Office of the General Counsel
-FSR,Field Services
-AWS,AWS Stuff
-ESM,Endpoint System Management
-SEC,Information Security
-ITS,Information Technology Services
-GOO,Google Cloud
-AZR,Azure Cloud stuff
-TST,Testing Admin Stuff
+CYB,Cybersecurity Department
+NWK,Network Administration
+CIS,Computer Information Systems
+DFR,Digital Forensics
+ADM,College Administration
+FAC,Faculty and Instructors
+STU,Students
+LAB,Labs and Classrooms
+HLP,Help Desk and Support
+SOC,Security Operations Center
+RES,Research and Projects
+CLB,Student Organizations

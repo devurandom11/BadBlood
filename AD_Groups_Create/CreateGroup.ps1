@@ -95,7 +95,7 @@ Function CreateGroup {
         }
         
         $ownerinfo = get-random $userlist
-        $Description = "User Group Created by Badblood github.com/davidprowe/badblood"
+        $Description = "College Group Created by BadBlood - Community College Cybersecurity Scenario"
         
         <#
         ================================
@@ -108,10 +108,16 @@ Function CreateGroup {
         $ouLocation = (get-random $OUsAll).distinguishedname
 
         $Groupnameprefix = ''
-        $Groupnameprefix = ($ownerinfo.samaccountname).substring(0,2) 
+        $Groupnameprefix = ($ownerinfo.samaccountname).substring(0,2)
         $application = try{(get-content($groupscriptPath + '\hotmail.txt')|get-random).substring(0,9)} catch{(get-content($groupscriptPath + '\hotmail.txt')|get-random).substring(0,3) }
-        $functionint = 1..100|Get-random  
-        if($functionint -le 25){$function = 'admingroup'}else{$function = 'distlist'}              
+        $functionint = 1..100|Get-random
+        # College-appropriate group types: lab access, course groups, faculty, student orgs
+        if($functionint -le 15){$function = 'labaccess'}
+        elseif($functionint -le 35){$function = 'course'}
+        elseif($functionint -le 50){$function = 'faculty'}
+        elseif($functionint -le 70){$function = 'students'}
+        elseif($functionint -le 85){$function = 'staff'}
+        else{$function = 'project'}
         $GroupNameFull = $Groupnameprefix + '-'+$Application+ '-'+$Function
         <#
          Append name if dupe /

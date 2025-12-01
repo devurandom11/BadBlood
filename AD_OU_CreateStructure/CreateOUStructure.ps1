@@ -5,16 +5,16 @@ function Get-ScriptDirectory {
 }
 $scriptPath = Get-ScriptDirectory
 
-$TopLevelOUs = @('Admin', 'Tier 1','Tier 2','Stage', 'Quarantine', 'Grouper-Groups', 'People','Testing','.SecFrame.com')
+$TopLevelOUs = @('IT-Admin', 'Academic','Operations','Staging', 'Disabled-Accounts', 'Security-Groups', 'Campus-Users','Cyber-Labs','.CyberCollege.edu')
     
-$AdminSubOUs = @('Tier 0', 'Tier 1', 'Tier 2', 'Staging') 
+$AdminSubOUs = @('Infrastructure', 'Network-Admin', 'Security-Admin', 'Staging')
     #loop before the ou name by making T#-OBJECT name as the OU
-$AdminobjectOUs = @('Accounts', 'Servers', 'Devices', 'Permissions','Roles') 
+$AdminobjectOUs = @('Admin-Accounts', 'Servers', 'Workstations', 'Permissions','Roles')
 #########################
-$skipSubOUs = @('Deprovision', 'Quarantine', 'Groups')
+$skipSubOUs = @('Disabled-Accounts', 'Security-Groups')
 #########################
-#$tierOUs = @('Tier 1', 'Tier 2')
-$ObjectSubOUs = @('ServiceAccounts', 'Groups', 'Devices','Test')
+#$tierOUs = @('Academic', 'Operations')
+$ObjectSubOUs = @('Service-Accounts', 'Groups', 'Lab-Computers','Testing')
 
 
 #Consodated list of all 3 letter codes which IAM uses. 
@@ -51,9 +51,9 @@ foreach ($name in $TopLevelOUs) {
             else {
                 foreach ($AdminobjectOU in $AdminobjectOUs) {
                     #add name together
-                    if ($adminsubou -eq 'Tier 0'){$adminOUPrefix = "T0-"}
-                    elseif ($adminsubou -eq 'Tier 1'){$adminOUPrefix = "T1-"}
-                    elseif ($adminsubou -eq 'Tier 2'){$adminOUPrefix = "T2-"}
+                    if ($adminsubou -eq 'Infrastructure'){$adminOUPrefix = "INFRA-"}
+                    elseif ($adminsubou -eq 'Network-Admin'){$adminOUPrefix = "NET-"}
+                    elseif ($adminsubou -eq 'Security-Admin'){$adminOUPrefix = "SEC-"}
                     $adminobjectoucombo = $adminOUPrefix + $adminobjectou
 
                     New-ADOrganizationalUnit -Name $adminobjectoucombo -Path $adminsubfulldn
@@ -64,7 +64,7 @@ foreach ($name in $TopLevelOUs) {
     elseif ($skipSubOUs -contains $name) {
         #this skips the creation of the sub containers
     }
-    elseif (($name -eq 'Tier 1') -or ($name -eq 'Tier 2') -or ($name -eq 'Stage')) {
+    elseif (($name -eq 'Academic') -or ($name -eq 'Operations') -or ($name -eq 'Staging')) {
         $fulldn = "OU=" + $name + "," + $dn 
         $csvlist = @()
         $csvlist = import-csv $3LetterCodeCSV
@@ -80,21 +80,21 @@ foreach ($name in $TopLevelOUs) {
         }
     }
 
-    elseif (($name -eq 'People')) {
-        $fulldn = "OU=" + $name + "," + $dn 
+    elseif (($name -eq 'Campus-Users')) {
+        $fulldn = "OU=" + $name + "," + $dn
         $csvlist = @()
         $csvlist = import-csv $3LetterCodeCSV
-        
+
 
 
         foreach ($ou in $csvlist) {
             New-ADOrganizationalUnit -Name ($ou.name) -Path $fulldn -Description ($ou.description)
-            $csvdn = "OU=" + $ou.name + "," + $fulldn 
-            
+            $csvdn = "OU=" + $ou.name + "," + $fulldn
+
         }
-        #Create Two Sub OUs in People OU required for IDM provisioning 
-        New-ADOrganizationalUnit -Name 'Deprovisioned' -Path $fulldn -Description 'User account that have been deprovisioned by the IDM System'
-        New-ADOrganizationalUnit -Name 'Unassociated' -Path $fulldn -Description 'User Object that do have have any department affliation'
+        #Create Sub OUs in Campus-Users OU for college provisioning
+        New-ADOrganizationalUnit -Name 'Alumni' -Path $fulldn -Description 'Graduated students with limited access'
+        New-ADOrganizationalUnit -Name 'Visitors' -Path $fulldn -Description 'Guest accounts and temporary access'
     }
     
     else {}

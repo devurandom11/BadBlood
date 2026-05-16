@@ -151,17 +151,20 @@ Function CreateComputer{
         #WorkstationorServer 0 (workstation) prefix name workflow
         #=======================================================================
         $WorkstationOrServer = 0,1 |get-random #work =0, server = 1
-        $WorkstationType = 0,1,2 |get-random # desktop = 0 , laptop = 1, vm = 2
+        $WorkstationType = 0,1,2,3 |get-random # labpc = 0, laptop = 1, vm = 2, classroom = 3
         if($WorkstationOrServer -eq 0){
-                if($WorkstationType -eq 0){ #desktop 
-                    $computernameprefix2 = "WWKS"}
-                                        
-                                                    
-                elseif($WorkstationType -eq 1){ #laptop workflow
-                    $computernameprefix2 = "WLPT"}
-                                                        
-                else{
-                    $computernameprefix2 = "WVIR"}
+                if($WorkstationType -eq 0){ #lab computer
+                    $computernameprefix2 = "LAB"}
+
+
+                elseif($WorkstationType -eq 1){ #laptop workflow (faculty/staff laptops)
+                    $computernameprefix2 = "LPT"}
+
+                elseif($WorkstationType -eq 2){ #virtual machine
+                    $computernameprefix2 = "VPC"}
+
+                else{ #classroom podium computer
+                    $computernameprefix2 = "CLR"}
                             }
             
             
@@ -169,13 +172,14 @@ Function CreateComputer{
         #WorkstationorServer 1 (server) prefix name workflow
         #=======================================================================
         else{
-            $ServerApplication = 0,1,2,3,4,5|get-random
-            if($ServerApplication -eq 0){$computernameprefix3 = "APPS"}
-            elseif($ServerApplication -eq 1){$computernameprefix3 = "WEBS"}
-            elseif($ServerApplication -eq 2){$computernameprefix3 = "DBAS"}
-            elseif($ServerApplication -eq 3){$computernameprefix3 = "SECS"}
-            elseif($ServerApplication -eq 4){$computernameprefix3 = "CTRX"}
-            else{$computernameprefix3 = "APPS"}
+            $ServerApplication = 0,1,2,3,4,5,6|get-random
+            if($ServerApplication -eq 0){$computernameprefix3 = "RANG"}     # Cyber Range servers
+            elseif($ServerApplication -eq 1){$computernameprefix3 = "SIEM"} # SIEM/SOC servers
+            elseif($ServerApplication -eq 2){$computernameprefix3 = "FRNS"} # Forensics servers
+            elseif($ServerApplication -eq 3){$computernameprefix3 = "VIRT"} # Virtualization hosts
+            elseif($ServerApplication -eq 4){$computernameprefix3 = "FILE"} # File servers
+            elseif($ServerApplication -eq 5){$computernameprefix3 = "WEBS"} # Web servers (Canvas, etc.)
+            else{$computernameprefix3 = "LABH"}                              # Lab host servers
         }    
                 
 
@@ -221,35 +225,35 @@ Function CreateComputer{
 
             
                 #ou root created above
-                        if($WorkstationType -eq 0){ #desktop workflow
+                        if($WorkstationType -eq 0){ #lab computer workflow
                             if ($PSBoundParameters.ContainsKey('Debug') -eq $true)
-                                {write-host "Workstation Type 0 chosen. Desktop value selected"}
-                                        $ouLocation = 'OU=Desktops,OU=Technology,' + $dnstring
-                                            #test for OU existence, if not exist, put in  Admin OU
+                                {write-host "Workstation Type 0 chosen. Lab PC value selected"}
+                                        $ouLocation = 'OU=Lab-Computers,OU=LAB,OU=Academic,' + $dnstring
+                                            #test for OU existence, if not exist, put in Cyber-Labs OU
                                             try{Get-ADOrganizationalUnit $oulocation|Out-Null}
-                                            catch{$OUlocation = 'OU=Admin,' + (Get-ADDomain).distinguishedname}
+                                            catch{$OUlocation = 'OU=Cyber-Labs,' + (Get-ADDomain).distinguishedname}
 
                                                     }
                         elseif($WorkstationType -eq 1){ #laptop workflow
                             if ($PSBoundParameters.ContainsKey('Debug') -eq $true)
                                 {write-host "Workstation Type 1 chosen. Laptop value selected"}
-                        
-                                        $ouLocation = 'OU=Laptops,OU=Technology,' + $dnstring
-                                        #test for OU existence, if not exist, put in  Admin OU
+
+                                        $ouLocation = 'OU=Lab-Computers,OU=FAC,OU=Academic,' + $dnstring
+                                        #test for OU existence, if not exist, put in IT-Admin OU
                                         try{Get-ADOrganizationalUnit $oulocation}
-                                        catch{$OUlocation = 'OU=Admin,' + (Get-ADDomain).distinguishedname}
-                
-                                                    
+                                        catch{$OUlocation = 'OU=IT-Admin,' + (Get-ADDomain).distinguishedname}
+
+
                                                         }
 
                         else{
                             if ($PSBoundParameters.ContainsKey('Debug') -eq $true)
-                                {write-host "Workstation Type 2 or higher chosen. VM or other value selected"}
-                                    
-                                        $ouLocation = 'OU=Desktops,OU=Technology,' + $dnstring
+                                {write-host "Workstation Type 2 or higher chosen. VM or Classroom value selected"}
+
+                                        $ouLocation = 'OU=Lab-Computers,OU=CYB,OU=Academic,' + $dnstring
                                         try{Get-ADOrganizationalUnit $oulocation}
-                                        #test for OU existence, if not exist, put in  Admin OU
-                                            catch{$OUlocation = 'OU=Admin,' + (Get-ADDomain).distinguishedname}
+                                        #test for OU existence, if not exist, put in Cyber-Labs OU
+                                            catch{$OUlocation = 'OU=Cyber-Labs,' + (Get-ADDomain).distinguishedname}
 
                             }
                             
@@ -371,7 +375,7 @@ Function CreateComputer{
                                 write-host `n
                                 write-host "New-ADComputer -server $setdc -Name $CompName -DisplayName $CompName -Enabled $true -path $ou -ManagedBy $manager -owner $owner -SAMAccountName $sam"
                                 write-host `n}
-                                $description = 'Created with secframe.com/badblood.'
+                                $description = 'College computer created with BadBlood - Cybersecurity Lab Environment'
             #something is up with system containers i  pull in earlier.  try the random path.  if doesnt work set to default computer container
                                 try{New-ADComputer -server $setdc -Name $CompName -DisplayName $CompName -Enabled $true -path $ou -ManagedBy $manager -SAMAccountName $sam -Description $Description}
                                 catch{New-ADComputer -server $setdc -Name $CompName -DisplayName $CompName -Enabled $true -ManagedBy $manager -SAMAccountName $sam -Description $Description}
